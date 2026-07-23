@@ -133,6 +133,12 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'apps.users.authentication.CustomJWTAuthentication',
+    ),
+}
+
 # MongoDB Connection
 connect(
     db=os.getenv('DB_NAME'),

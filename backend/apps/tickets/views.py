@@ -1,3 +1,94 @@
-from django.shortcuts import render
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework import status
+import datetime
 
-# Create your views here.
+from .models import Ticket
+from .serializers import TicketCreateSerializer, TicketUpdateSerializer
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def create_ticket(request):
+    serializer = TicketCreateSerializer(data=request.data)
+
+    if not serializer.is_valid():
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    data = serializer.validated_data
+
+    # JWT token se user info nikalna
+    token_payload = request.auth.payload
+    customer_email = token_payload.get('email')
+    customer_username = token_payload.get('username', customer_email)
+
+    ticket = Ticket(
+        title=data['title'],
+        description=data['description'],
+        category=data.get('category', 'general'),
+        priority=data.get('priority', 'medium'),
+        customer_email=customer_email,
+        customer_username=customer_email
+    )
+    ticket.save()
+
+    return Response({
+        'message': 'Ticket created successfully',
+        'ticket_id': str(ticket.id),
+        'title': ticket.title,
+        'status': ticket.status
+    }, status=status.HTTP_201_CREATED)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def list_tickets(request):
+    token_payload = request.auth.payload
+    role = token_payload.get('role')
+    email = token_payload.get('email')
+
+    if role == 'customer':
+        tickets = Ticket.objects(customer_email=email)
+    else:
+        # Agent/Admin sab tickets dekh sakte hain
+        tickets = Ticket.objects.all()
+
+    result = []
+    for t in tickets:
+        result.append({
+            'id': str(t.id),
+            'title': t.title,
+            'description': t.description,
+            'status': t.status,
+            'priority': t.priority,
+            'category': t.category,
+            'customer_email': t.customer_email,
+            'sentiment': t.sentiment,
+            'created_at': t.created_at.isoformat()
+        })
+
+    return Response(result, status=status.HTTP_200_OK)
+
+
+@api_view(['PATCH'])
+@permission_classes([IsAuthenticated])
+def update_ticket(request, ticket_id):
+    try:
+        ticket = Ticket.objects.get(id=ticket_id)
+    except Ticket.DoesNotExist:
+        return Response({'error': 'Ticket not found'}, status=status.HTTP_404_NOT_FOUND)
+
+    serializer = TicketUpdateSerializer(data=request.data)
+    if not serializer.is_valid():
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    data = serializer.validated_data
+
+    for key, value in data.items():
+        setattr(ticket, key, value)
+
+    ticket.updated_at = datetime.datetime.utcnow()
+    ticket.save()
+
+    return Response({'message': 'Ticket updated successfully'}, status=status.HTTP_200_OK)
