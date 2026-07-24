@@ -6,7 +6,8 @@ import datetime
 
 from .models import Ticket
 from .serializers import TicketCreateSerializer, TicketUpdateSerializer
-
+from apps.ai_engine.sentiment import analyze_sentiment
+from apps.ai_engine.classifier import classify_category
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
@@ -18,18 +19,24 @@ def create_ticket(request):
 
     data = serializer.validated_data
 
-    # JWT token se user info nikalna
     token_payload = request.auth.payload
     customer_email = token_payload.get('email')
     customer_username = token_payload.get('username', customer_email)
 
+    # AI se sentiment detect karna (description ke basis par)
+    detected_sentiment = analyze_sentiment(data['description'])
+
+    # AI se category detect karna (title + description ke basis par)
+    detected_category = classify_category(data['title'] + ' ' + data['description'])
+
     ticket = Ticket(
         title=data['title'],
         description=data['description'],
-        category=data.get('category', 'general'),
+        category=detected_category,
         priority=data.get('priority', 'medium'),
         customer_email=customer_email,
-        customer_username=customer_email
+        customer_username=customer_email,
+        sentiment=detected_sentiment
     )
     ticket.save()
 
@@ -37,7 +44,9 @@ def create_ticket(request):
         'message': 'Ticket created successfully',
         'ticket_id': str(ticket.id),
         'title': ticket.title,
-        'status': ticket.status
+        'status': ticket.status,
+        'sentiment': ticket.sentiment,
+        'category': ticket.category
     }, status=status.HTTP_201_CREATED)
 
 
