@@ -129,6 +129,8 @@ function Dashboard() {
 }
 
 function TicketCard({ ticket, role, onStatusChange }) {
+  const navigate = useNavigate();
+
   return (
     <div className="bg-panel border border-white/10 rounded-xl p-5 hover:border-white/20 transition animate-fadeUp">
       <div className="flex items-start justify-between gap-4">
@@ -138,6 +140,12 @@ function TicketCard({ ticket, role, onStatusChange }) {
           <p className="text-slate-600 text-xs mt-2">
             {ticket.customer_email} &middot; {new Date(ticket.created_at).toLocaleString()}
           </p>
+          <button
+            onClick={() => navigate(`/chat/${ticket.id}`)}
+            className="mt-3 text-cyan-glow text-sm font-medium hover:underline"
+          >
+            💬 Open Chat
+          </button>
         </div>
 
         <div className="flex flex-col items-end gap-2 shrink-0">

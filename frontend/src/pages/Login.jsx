@@ -16,8 +16,13 @@ function Login() {
     setError('');
     setLoading(true);
 
+
+    console.log('SENDING:', JSON.stringify({ email: email.trim(), password: password.trim() }));
     try {
-      const response = await api.post('/users/login/', { email, password });
+      const response = await api.post('/users/login/', {
+        email: email.trim(),
+        password: password.trim()
+      });
       localStorage.setItem('access_token', response.data.access);
       localStorage.setItem('username', response.data.username);
       localStorage.setItem('role', response.data.role);

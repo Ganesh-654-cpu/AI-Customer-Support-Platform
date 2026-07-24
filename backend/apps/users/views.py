@@ -36,23 +36,31 @@ def signup(request):
     except NotUniqueError:
         return Response({'error': 'Email or username already exists'}, status=status.HTTP_400_BAD_REQUEST)
 
-
 @api_view(['POST'])
 def login(request):
+    print("=== LOGIN VIEW CALLED ===", flush=True)
     serializer = UserLoginSerializer(data=request.data)
     
     if not serializer.is_valid():
+        print("SERIALIZER INVALID:", serializer.errors, flush=True)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     
     data = serializer.validated_data
+    print("LOOKING FOR EMAIL:", repr(data['email']), flush=True)
     
     try:
         user = User.objects.get(email=data['email'])
+        print("USER FOUND:", user.email, flush=True)
     except User.DoesNotExist:
+        print("USER NOT FOUND FOR:", repr(data['email']), flush=True)
         return Response({'error': 'Invalid email or password'}, status=status.HTTP_401_UNAUTHORIZED)
     
-    if not user.check_password(data['password']):
+    password_matches = user.check_password(data['password'])
+    print("PASSWORD MATCHES:", password_matches, flush=True)
+    
+    if not password_matches:
         return Response({'error': 'Invalid email or password'}, status=status.HTTP_401_UNAUTHORIZED)
+
     
     # Generate a fake user id for JWT (since MongoEngine doesn't use Django's auth User)
     refresh = RefreshToken()

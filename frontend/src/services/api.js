@@ -7,9 +7,12 @@ const api = axios.create({
 });
 
 // Har request ke saath automatically token bhejne ke liye
+// Lekin login/signup requests me token nahi bhejna hai
 api.interceptors.request.use((config) => {
+  const isAuthRoute = config.url.includes('/login') || config.url.includes('/signup');
   const token = localStorage.getItem('access_token');
-  if (token) {
+
+  if (token && !isAuthRoute) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
