@@ -60,8 +60,25 @@ def list_tickets(request):
     if role == 'customer':
         tickets = Ticket.objects(customer_email=email)
     else:
-        # Agent/Admin sab tickets dekh sakte hain
         tickets = Ticket.objects.all()
+
+    # Filters (query params se aate hain)
+    status_filter = request.GET.get('status')
+    priority_filter = request.GET.get('priority')
+    category_filter = request.GET.get('category')
+    sentiment_filter = request.GET.get('sentiment')
+    search_query = request.GET.get('search')
+
+    if status_filter:
+        tickets = tickets.filter(status=status_filter)
+    if priority_filter:
+        tickets = tickets.filter(priority=priority_filter)
+    if category_filter:
+        tickets = tickets.filter(category=category_filter)
+    if sentiment_filter:
+        tickets = tickets.filter(sentiment=sentiment_filter)
+    if search_query:
+        tickets = tickets.filter(title__icontains=search_query)
 
     result = []
     for t in tickets:
@@ -78,7 +95,6 @@ def list_tickets(request):
         })
 
     return Response(result, status=status.HTTP_200_OK)
-
 
 @api_view(['PATCH'])
 @permission_classes([IsAuthenticated])

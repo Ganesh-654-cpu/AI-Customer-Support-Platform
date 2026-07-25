@@ -8,14 +8,21 @@ function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState('');
+  const [filters, setFilters] = useState({
+    search: '',
+    status: '',
+    priority: '',
+    category: '',
+    sentiment: '',
+  });
 
   const username = localStorage.getItem('username');
   const role = localStorage.getItem('role');
   const navigate = useNavigate();
 
-  const fetchTickets = async () => {
+  const fetchTickets = async (currentFilters = filters) => {
     try {
-      const res = await listTickets();
+      const res = await listTickets(currentFilters);
       setTickets(res.data);
     } catch (err) {
       setError('Failed to load tickets. Please login again.');
@@ -25,8 +32,16 @@ function Dashboard() {
   };
 
   useEffect(() => {
-    fetchTickets();
-  }, []);
+    fetchTickets(filters);
+  }, [filters]);
+
+  const handleFilterChange = (key, value) => {
+    setFilters((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const clearFilters = () => {
+    setFilters({ search: '', status: '', priority: '', category: '', sentiment: '' });
+  };
 
   const handleLogout = () => {
     localStorage.clear();
@@ -89,6 +104,75 @@ function Dashboard() {
           >
             {showForm ? 'Cancel' : '+ New Ticket'}
           </button>
+        </div>
+
+        {/* Filter Bar */}
+        <div className="bg-panel border border-white/10 rounded-xl p-4 mb-6">
+          <div className="flex flex-wrap gap-3">
+            <input
+              type="text"
+              placeholder="Search by title..."
+              value={filters.search}
+              onChange={(e) => handleFilterChange('search', e.target.value)}
+              className="flex-1 min-w-[180px] px-3 py-2 rounded-lg bg-base border border-white/10 text-white text-sm placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-glow"
+            />
+
+            <select
+              value={filters.status}
+              onChange={(e) => handleFilterChange('status', e.target.value)}
+              className="px-3 py-2 rounded-lg bg-base border border-white/10 text-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-glow"
+            >
+              <option value="">All Status</option>
+              <option value="open">Open</option>
+              <option value="in_progress">In Progress</option>
+              <option value="resolved">Resolved</option>
+              <option value="closed">Closed</option>
+            </select>
+
+            <select
+              value={filters.priority}
+              onChange={(e) => handleFilterChange('priority', e.target.value)}
+              className="px-3 py-2 rounded-lg bg-base border border-white/10 text-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-glow"
+            >
+              <option value="">All Priority</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+
+            <select
+              value={filters.category}
+              onChange={(e) => handleFilterChange('category', e.target.value)}
+              className="px-3 py-2 rounded-lg bg-base border border-white/10 text-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-glow"
+            >
+              <option value="">All Category</option>
+              <option value="billing">Billing</option>
+              <option value="technical">Technical</option>
+              <option value="general">General</option>
+              <option value="account">Account</option>
+            </select>
+
+            <select
+              value={filters.sentiment}
+              onChange={(e) => handleFilterChange('sentiment', e.target.value)}
+              className="px-3 py-2 rounded-lg bg-base border border-white/10 text-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-glow"
+            >
+              <option value="">All Sentiment</option>
+              <option value="positive">Positive</option>
+              <option value="neutral">Neutral</option>
+              <option value="negative">Negative</option>
+            </select>
+
+            {(filters.search || filters.status || filters.priority || filters.category || filters.sentiment) && (
+              <button
+                onClick={clearFilters}
+                className="px-3 py-2 rounded-lg text-rose-400 text-sm hover:bg-rose-500/10 transition"
+              >
+                Clear
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Create Ticket Form */}
