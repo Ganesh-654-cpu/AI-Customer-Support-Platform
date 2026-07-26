@@ -44,6 +44,32 @@ function Dashboard() {
     setFilters({ search: '', status: '', priority: '', category: '', sentiment: '' });
   };
 
+  const exportToCSV = () => {
+    if (tickets.length === 0) return;
+
+    const headers = ['Title', 'Description', 'Status', 'Priority', 'Category', 'Sentiment', 'Customer Email', 'Created At'];
+    const rows = tickets.map((t) => [
+      t.title,
+      t.description.replace(/,/g, ';'),
+      t.status,
+      t.priority,
+      t.category,
+      t.sentiment || 'N/A',
+      t.customer_email,
+      new Date(t.created_at).toLocaleString(),
+    ]);
+
+    const csvContent = [headers, ...rows].map((row) => row.join(',')).join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `tickets_export_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const handleLogout = () => {
     localStorage.clear();
     navigate('/login');
@@ -106,6 +132,21 @@ function Dashboard() {
             <p className="text-slate-500 text-sm mt-1">
               {tickets.length} ticket{tickets.length !== 1 ? 's' : ''} total
             </p>
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={exportToCSV}
+              disabled={tickets.length === 0}
+              className="border border-white/10 text-slate-300 hover:text-white hover:border-white/20 font-medium px-4 py-2.5 rounded-lg transition disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              📥 Export CSV
+            </button>
+            <button
+            onClick={() => setShowForm(!showForm)}
+            className="bg-cyan-glow hover:bg-cyan-400 text-base font-semibold px-5 py-2.5 rounded-lg transition shadow-lg shadow-cyan-glow/20 hover:-translate-y-0.5"
+          >
+            {showForm ? 'Cancel' : '+ New Ticket'}
+          </button>
           </div>
           <button
             onClick={() => setShowForm(!showForm)}
