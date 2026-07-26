@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { listTickets, createTicket, updateTicket } from '../services/ticketService';
 import Badge from '../components/Badge';
 import ThemeToggle from '../components/ThemeToggle';
+import { useToast } from '../components/ToastContext';
 
 function Dashboard() {
   const [tickets, setTickets] = useState([]);
+  const { showToast } = useToast();
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState('');
@@ -45,7 +47,10 @@ function Dashboard() {
   };
 
   const exportToCSV = () => {
-    if (tickets.length === 0) return;
+    if (tickets.length === 0) {
+      showToast('No tickets to export', 'error');
+      return;
+    }
 
     const headers = ['Title', 'Description', 'Status', 'Priority', 'Category', 'Sentiment', 'Customer Email', 'Created At'];
     const rows = tickets.map((t) => [
@@ -68,6 +73,7 @@ function Dashboard() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    showToast('CSV exported successfully!', 'success');
   };
 
   const handleLogout = () => {
@@ -79,8 +85,9 @@ function Dashboard() {
     try {
       await updateTicket(ticketId, { status: newStatus });
       fetchTickets();
+      showToast('Ticket status updated!', 'success');
     } catch (err) {
-      alert('Failed to update ticket');
+      showToast('Failed to update ticket', 'error');
     }
   };
 
@@ -98,11 +105,12 @@ function Dashboard() {
               Support Console
             </h1>
           </div>
-            <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4">
             <ThemeToggle />
             <button
               onClick={() => navigate('/analytics')}
-              className="text-slate-400 hover:text-cyan-glow text-sm font-medium transition px-3 py-1.5 rounded-lg hover:bg-cyan-glow/10">
+              className="text-slate-400 hover:text-cyan-glow text-sm font-medium transition px-3 py-1.5 rounded-lg hover:bg-cyan-glow/10"
+            >
               📊 Analytics
             </button>
             <div
@@ -142,18 +150,12 @@ function Dashboard() {
               📥 Export CSV
             </button>
             <button
-            onClick={() => setShowForm(!showForm)}
-            className="bg-cyan-glow hover:bg-cyan-400 text-base font-semibold px-5 py-2.5 rounded-lg transition shadow-lg shadow-cyan-glow/20 hover:-translate-y-0.5"
-          >
-            {showForm ? 'Cancel' : '+ New Ticket'}
-          </button>
+              onClick={() => setShowForm(!showForm)}
+              className="bg-cyan-glow hover:bg-cyan-400 text-base font-semibold px-5 py-2.5 rounded-lg transition shadow-lg shadow-cyan-glow/20 hover:-translate-y-0.5"
+            >
+              {showForm ? 'Cancel' : '+ New Ticket'}
+            </button>
           </div>
-          <button
-            onClick={() => setShowForm(!showForm)}
-            className="bg-cyan-glow hover:bg-cyan-400 text-base font-semibold px-5 py-2.5 rounded-lg transition shadow-lg shadow-cyan-glow/20 hover:-translate-y-0.5"
-          >
-            {showForm ? 'Cancel' : '+ New Ticket'}
-          </button>
         </div>
 
         {/* Filter Bar */}
@@ -314,6 +316,7 @@ function CreateTicketForm({ onCreated }) {
   const [priority, setPriority] = useState('medium');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const { showToast } = useToast();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -325,8 +328,10 @@ function CreateTicketForm({ onCreated }) {
       setDescription('');
       setPriority('medium');
       onCreated();
+      showToast('Ticket created successfully!', 'success');
     } catch (err) {
       setError('Failed to create ticket. Please try again.');
+      showToast('Failed to create ticket', 'error');
     } finally {
       setSubmitting(false);
     }
