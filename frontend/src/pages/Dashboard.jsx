@@ -77,7 +77,10 @@ function Dashboard() {
               className="text-slate-400 hover:text-cyan-glow text-sm font-medium transition px-3 py-1.5 rounded-lg hover:bg-cyan-glow/10">
               📊 Analytics
             </button>
-            <div className="text-right hidden sm:block">
+            <div
+              onClick={() => navigate('/profile')}
+              className="text-right hidden sm:block cursor-pointer hover:opacity-80 transition"
+            >
               <p className="text-white text-sm font-medium">{username}</p>
               <p className="text-slate-500 text-xs capitalize">{role}</p>
             </div>

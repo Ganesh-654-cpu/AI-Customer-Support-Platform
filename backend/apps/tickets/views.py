@@ -117,3 +117,50 @@ def update_ticket(request, ticket_id):
     ticket.save()
 
     return Response({'message': 'Ticket updated successfully'}, status=status.HTTP_200_OK)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def ticket_analytics(request):
+    token_payload = request.auth.payload
+    role = token_payload.get('role')
+    email = token_payload.get('email')
+
+    if role == 'customer':
+        tickets = Ticket.objects(customer_email=email)
+    else:
+        tickets = Ticket.objects.all()
+
+    total = tickets.count()
+
+    # Status breakdown
+    status_counts = {'open': 0, 'in_progress': 0, 'resolved': 0, 'closed': 0}
+    for t in tickets:
+        if t.status in status_counts:
+            status_counts[t.status] += 1
+
+    # Sentiment breakdown
+    sentiment_counts = {'positive': 0, 'neutral': 0, 'negative': 0}
+    for t in tickets:
+        if t.sentiment in sentiment_counts:
+            sentiment_counts[t.sentiment] += 1
+
+    # Category breakdown
+    category_counts = {'billing': 0, 'technical': 0, 'general': 0, 'account': 0}
+    for t in tickets:
+        if t.category in category_counts:
+            category_counts[t.category] += 1
+
+    # Priority breakdown
+    priority_counts = {'low': 0, 'medium': 0, 'high': 0, 'urgent': 0}
+    for t in tickets:
+        if t.priority in priority_counts:
+            priority_counts[t.priority] += 1
+
+    return Response({
+        'total': total,
+        'status_breakdown': status_counts,
+        'sentiment_breakdown': sentiment_counts,
+        'category_breakdown': category_counts,
+        'priority_breakdown': priority_counts,
+    }, status=status.HTTP_200_OK)

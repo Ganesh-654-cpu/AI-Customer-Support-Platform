@@ -1,4 +1,5 @@
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -65,4 +66,41 @@ def login(request):
         'username': user.username,
         'email': user.email,
         'role': user.role
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(['GET', 'PATCH'])
+@permission_classes([IsAuthenticated])
+def profile(request):
+    token_payload = request.auth.payload
+    email = token_payload.get('email')
+
+    try:
+        user = User.objects.get(email=email)
+    except User.DoesNotExist:
+        return Response({'error': 'User not found'}, status=status.HTTP_404_NOT_FOUND)
+
+    if request.method == 'GET':
+        return Response({
+            'username': user.username,
+            'email': user.email,
+            'role': user.role,
+        }, status=status.HTTP_200_OK)
+
+    new_username = request.data.get('username')
+    new_password = request.data.get('password')
+
+    if new_username:
+        user.username = new_username
+
+    if new_password:
+        user.set_password(new_password)
+
+    user.save()
+
+    return Response({
+        'message': 'Profile updated successfully',
+        'username': user.username,
+        'email': user.email,
+        'role': user.role,
     }, status=status.HTTP_200_OK)
