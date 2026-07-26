@@ -8,6 +8,9 @@ from .models import Ticket
 from .serializers import TicketCreateSerializer, TicketUpdateSerializer
 from apps.ai_engine.sentiment import analyze_sentiment
 from apps.ai_engine.classifier import classify_category
+from django.core.mail import send_mail
+from django.conf import settings
+
 
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
@@ -40,6 +43,27 @@ def create_ticket(request):
     )
     ticket.save()
 
+    # Customer ko confirmation email bhejo
+    try:
+        send_mail(
+            subject=f'Ticket Created: {ticket.title}',
+            message=(
+                f'Hi,\n\n'
+                f'Your support ticket has been created successfully.\n\n'
+                f'Title: {ticket.title}\n'
+                f'Priority: {ticket.priority}\n'
+                f'Category: {ticket.category}\n'
+                f'Status: {ticket.status}\n\n'
+                f'Our team will get back to you soon.\n\n'
+                f'Thank you,\nAI Support Team'
+            ),
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[customer_email],
+            fail_silently=True,
+        )
+    except Exception as e:
+        print(f"Email sending failed: {e}")
+
     return Response({
         'message': 'Ticket created successfully',
         'ticket_id': str(ticket.id),
@@ -48,6 +72,7 @@ def create_ticket(request):
         'sentiment': ticket.sentiment,
         'category': ticket.category
     }, status=status.HTTP_201_CREATED)
+
 
 
 @api_view(['GET'])
