@@ -8,6 +8,7 @@ from .models import Ticket
 from .serializers import TicketCreateSerializer, TicketUpdateSerializer
 from apps.ai_engine.sentiment import analyze_sentiment
 from apps.ai_engine.classifier import classify_category
+from apps.ai_engine.reply_suggester import suggest_replies
 from django.core.mail import send_mail
 from django.conf import settings
 
@@ -189,3 +190,16 @@ def ticket_analytics(request):
         'category_breakdown': category_counts,
         'priority_breakdown': priority_counts,
     }, status=status.HTTP_200_OK)
+    
+    
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def get_reply_suggestions(request, ticket_id):
+    try:
+        ticket = Ticket.objects.get(id=ticket_id)
+    except Ticket.DoesNotExist:
+        return Response({'error': 'Ticket not found'}, status=status.HTTP_404_NOT_FOUND)
+
+    suggestions = suggest_replies(ticket.category, ticket.sentiment, ticket.priority)
+
+    return Response({'suggestions': suggestions}, status=status.HTTP_200_OK)

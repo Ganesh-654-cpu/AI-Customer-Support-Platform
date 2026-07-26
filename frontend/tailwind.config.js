@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: ['selector', '[data-theme="dark"]'],
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -11,8 +12,8 @@ export default {
         body: ['"Inter"', 'sans-serif'],
       },
       colors: {
-        base: '#0B1120',
-        panel: '#131B2E',
+        base: 'rgb(var(--color-base) / <alpha-value>)',
+        panel: 'rgb(var(--color-panel) / <alpha-value>)',
         cyan: {
           glow: '#22D3EE',
         },

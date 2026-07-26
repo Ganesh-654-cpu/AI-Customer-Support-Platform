@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { listTickets, createTicket, updateTicket } from '../services/ticketService';
 import Badge from '../components/Badge';
+import ThemeToggle from '../components/ThemeToggle';
 
 function Dashboard() {
   const [tickets, setTickets] = useState([]);
@@ -72,6 +73,7 @@ function Dashboard() {
             </h1>
           </div>
             <div className="flex items-center gap-4">
+            <ThemeToggle />
             <button
               onClick={() => navigate('/analytics')}
               className="text-slate-400 hover:text-cyan-glow text-sm font-medium transition px-3 py-1.5 rounded-lg hover:bg-cyan-glow/10">
