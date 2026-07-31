@@ -7,10 +7,24 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+
+# Frontend
 node_modules
 dist
 dist-ssr
 *.local
+
+# Backend (Django) 
+ backend/__pycache__/
+ backend/*.sqlite3
+ backend/.env
+ backend/staticfiles/
+
+# Python 
+ *.pyc
+ *.pyo
+ *.pyd
+__pycache__/
 
 # Editor directories and files
 .vscode/*
@@ -22,3 +36,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+
+ 
