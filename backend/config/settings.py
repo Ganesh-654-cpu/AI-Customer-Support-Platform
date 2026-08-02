@@ -148,6 +148,9 @@ REST_FRAMEWORK = {
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+    "https://ai-customer-support-platform-2.vercel.app",
+    
+    #"https://ai-customer-support-platform-2-cdq574kmk.vercel.app",
 ]
 
 # MongoDB Connection
