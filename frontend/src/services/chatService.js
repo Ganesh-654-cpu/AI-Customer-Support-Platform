@@ -5,7 +5,7 @@ export const getMessages = (ticketId) => {
 };
 
 export const getWebSocketURL = (ticketId) => {
-  return `ws://127.0.0.1:8000/ws/chat/${ticketId}/`;
+  return `wss://ai-customer-support-platform-fbti.onrender.com/ws/chat/${ticketId}/`;
 };
 
 export const getReplySuggestions = (ticketId) => {
